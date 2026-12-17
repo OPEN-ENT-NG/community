@@ -26,30 +26,26 @@ Dans le fichier `/community/deployment/community/conf.json.template` :
 
 Déclarer l'application dans la liste :
 <pre>
-{
-   "name": "net.atos~community~0.1-SNAPSHOT",
+    {
+      "name": "net.atos~community~${communityVersion}",
       "config": {
         "main" : "net.atos.entng.community.Community",
         "port" : 8078,
+        "mongodb" : true,
         "app-name" : "Community",
         "app-address" : "/community",
         "app-icon" : "community-large",
+        "app-type" : "END_USER",
         "host": "${host}",
         "ssl" : $ssl,
         "auto-redeploy": false,
         "userbook-host": "${host}",
         "mode" : "${mode}"
       }
-}
+    }
 </pre>
 
-Associer une route d'entée à la configuration du module proxy intégré (`"name": "net.atos~community~0.1-SNAPSHOT"`) :
-<pre>
-	{
-		"location": "/community",
-		"proxy_pass": "http://localhost:8078"
-	}
-</pre>
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/community` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 # Présentation du module
 
@@ -62,17 +58,20 @@ Le droit de lecture, correspondant à qui peut consulter l'espace de travail est
 
 ## Modèle de persistance
 
-Les données du module sont stockées dans le graph neo4j dans différents nœuds dont `Community` et`CommunityGroup`.
+Les données du module sont stockées dans le graph neo4j dans différents nœuds dont `Community` et `CommunityGroup`. Les pages des communautés sont stockées dans la collection Mongo `communityPages`.
 
 ## Modèle serveur
 
-Le module serveur utilise un contrôleur de déclaration :
+Le module serveur utilise deux contrôleurs de déclaration :
 
 * `CommunityController` : Point d'entrée à l'application, Routage des vues, sécurité globale et déclaration de l'ensemble des comportements relatifs aux communautés (liste, création, modification, destruction et partage)
+* `PagesController` : gestion des pages d'une communauté (collection Mongo `communityPages`)
 
 Des manipulations spécifiques dans le graph sont réalisées par l'intermédiaire d'un service :
 
 * `CommunityService` : Concernant les comportements relatifs à la gestion des communautés
+
+Les événements de dépôt Ent-core (suppression de groupes et d'utilisateurs, export et import) sont gérés par `CommunityRepositoryEvents` et `PagesRepositoryEvents`.
 
 Des jsonschemas permettent de vérifier les données reçues par le serveur, ils se trouvent dans le dossier "src/main/resources/jsonschema".
 
