@@ -43,3 +43,4 @@ gradlew*
 dependency-reduced-pom.xml
 target
 edifice
+package-lock.json
